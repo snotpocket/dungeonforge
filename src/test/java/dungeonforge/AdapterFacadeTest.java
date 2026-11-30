@@ -296,8 +296,6 @@ class AdapterFacadeTest {
                 "--report must describe the dungeon you actually play in");
     }
 
-
-
     // ===================== helpers =====================
 
     private static int countOf(String haystack, String needle) {
