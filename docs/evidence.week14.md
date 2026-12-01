@@ -50,7 +50,7 @@ the wrong order.
 **0.5** After US-10.4, run everything again and write the results. Which number did not move,
 and why is that acceptable this sprint?
 
-> ✍️ _your answer_
+> 1,2,0,2,0,2, floor 1 -> 1 carried false
 
 ---
 
@@ -69,17 +69,22 @@ grep -c 'You die in the dark' /tmp/before-11.1.txt
 
 **1.1** Write the six numbers.
 
-> ✍️ _your answer_
+> ```3```,```3```,```1```,```30```,```247```,```2``` (the death is printed once by the event and once in the epilogue)
 
 **1.2** Open `Combat.monsterActs`. A melee blow and a ranged blow are computed in two different
 `case` arms. List every rule about damage you can find in `Combat`, and say which arm applies it.
 
-> ✍️ _your answer_
+>1. State multiplier (```damageFrom```): both arms
+>2. Floor of 1 (```Math.max(1, _)``` in ```damageFrom``` ): both arms.
+>3. Ranged factor ```0.8```: ranged arm only.
+>4. A second floor of 1 around the ranged result: ranged arm only.
+>
+> Four rules in two arms and a helper. and the order is implied by nesting.
 
 **1.3** If you had to add "defense reduces damage" today, how many places in `Combat` would you
 edit?
 
-> ✍️ _your answer_
+> Two. the melee arm and the ranged arm. or one if you put it in ```damageFrom```, in which case the ranged factor applies after defense whether you meant that or not. Nothing in the code makes you decide the order. It just happens.
 
 ---
 
@@ -94,7 +99,9 @@ grep 'DEF' /tmp/before-11.1.txt | tail -1
 
 **2.1** Write the three numbers and paste the status line.
 
-> ✍️ _your answer_
+> 0,0,3,
+>   Delver  HP 0/80  ATK 15  DEF 3  Gold 688  XP 344  Carry 21.9/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)
+
 
 **2.2** The status line says `DEF 3`. What has that 3 done for the player in eleven weeks?
 Answer with a number from 2.1.
