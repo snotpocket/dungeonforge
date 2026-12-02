@@ -17,10 +17,13 @@ import java.util.Map;
 
 /**
  * WEEK 7 -- COMMAND (the INVOKER).
+ *
  * A registry Map, not an if/else chain. Compare with the Week 6 gameLoop():
+ *
  *   adding a verb   -> one register() line, instead of another else-if
  *   adding an alias -> one alias() line,    instead of "|| verb.equals(...)" everywhere
  *   undo            -> possible at all, because parse() returns an OBJECT
+ *
  * The invoker never learns what any command does. It maps text to objects and hands them
  * over; the game loop calls execute(). That ignorance is the pattern working.
  */
@@ -112,7 +115,7 @@ public class CommandParser {
 
         // --- MACRO: one word, many commands ---
         register("loot", (c, a) -> makeLootMacro(c));
-
+        register("unlock", UnlockCommand::new);
         register("undo", (c, a) -> new SimpleCommand("undo", () -> {
             if (c.getHistory().undoLast()) c.getBus().message("You take that back.");
             else c.getBus().message("There is nothing left to undo.");
@@ -176,6 +179,7 @@ public class CommandParser {
     /** WEEK 7 -- assembles a MACRO COMMAND at parse time from whatever is in the room. */
     private static Command makeLootMacro(GameContext ctx) {
         Room room = ctx.getCurrentRoom();
+
         List<Item> targets = new ArrayList<>(room.getFloorItems());
 
         if (targets.isEmpty()) {
@@ -204,13 +208,17 @@ public class CommandParser {
         for (Item i : room.getFloorItems()) {
             if (i instanceof Chest) continue;
             b.append("\n  On the floor: ").append(i.describe());
+            for (java.util.Iterator<Item> it = i.children(); it.hasNext();) {
+                b.append("\n.        - ").append(it.next().describe());
+            }
         }
         for (Chest c : room.getChests()) {
             b.append("\n  ").append(c.describe()).append(":");
-            for (java.util.Iterator<Item> it = c.children(); it.hasNext();) {
+            for (java.util.Iterator<Item> it = c.children(); it.hasNext(); ) {
                 b.append("\n    - ").append(it.next().describe());
             }
         }
+
         b.append("\n  Exits: ").append(String.join(", ", room.getExits().keySet()));
         return b.toString();
     }

@@ -1,6 +1,7 @@
 package dungeonforge.core;
 
 import dungeonforge.config.GameConfig;
+import dungeonforge.items.Armor;
 import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
 
@@ -13,7 +14,7 @@ import java.util.List;
  * numeric literal left in this class, which is what acceptance criterion 2 demanded.
  */
 public class Player extends Entity {
-
+    private Armor wornArmor;
     private int gold;
     private int xp;
     /**
@@ -67,7 +68,16 @@ public class Player extends Entity {
     public int getAttackPower() {
         return attackPower + (equippedWeapon == null ? 0 : equippedWeapon.getDamage());
     }
-
+    public Armor getWornArmor() {return wornArmor;}
+    public Armor wear(Armor armor) {
+        Armor previous = this.wornArmor;
+        this.wornArmor = armor;
+        return previous;
+    }
+    @Override
+    public int getDefense() {
+        return defense + (this.wornArmor == null ? 0 : wornArmor.getDefense());
+    }
     /** Hit points the equipped weapon gives back on a landed blow. Zero for bare hands. */
     public int lifesteal() {
         return equippedWeapon == null ? 0 : equippedWeapon.lifesteal();
@@ -94,27 +104,33 @@ public class Player extends Entity {
     public int getXp()            { return xp; }
     public void addGold(int g)    { gold += g; }
     public void addXp(int x)      { xp += x; }
+
+
     public double carriedWeight() {
         double sum = 0;
         for (Item i : inventory) sum += i.getWeight();
         return sum;
     }
+
     public boolean canCarry(Item extra) {
         return carriedWeight() + extra.getWeight() <= carryCapacity();
     }
+
     /** Backpack capacity in kilograms, from config. */
     public double carryCapacity() {
         return GameConfig.getInstance().getDouble("carryCapacity");
     }
+
     @Override
     public String describe() {
         // WEEK 9 (PROVIDED) -- getAttackPower(), not the raw field. Reading the field here was
         // a real bug waiting to happen: the override above would never reach this line, and
         // `status` would keep reporting your unarmed damage forever. Call your own accessors.
         return name + "  HP " + hp + "/" + maxHp
-                + "  ATK " + getAttackPower() + "  DEF " + defense
+                + "  ATK " + getAttackPower() + "  DEF " + getDefense()
                 + "  Gold " + gold + "  XP " + xp
                 + "  Carry " + String.format("%.1f", carriedWeight()) + "/" + carryCapacity() + "kg"
-                + (equippedWeapon == null ? "  (unarmed)" : "  wielding " + equippedWeapon.describe());
+                + (equippedWeapon == null ? "  (unarmed)" : "  wielding " + equippedWeapon.describe())
+                + (wornArmor == null ? "" : " wearing  " + wornArmor.getName());
     }
 }

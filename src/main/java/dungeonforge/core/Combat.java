@@ -1,10 +1,10 @@
 package dungeonforge.core;
 
 import dungeonforge.behavior.Action;
-import dungeonforge.behavior.AggressiveStrategy;
 import dungeonforge.behavior.CombatStrategy;
-import dungeonforge.behavior.SkittishStrategy;
 import dungeonforge.config.GameConfig;
+import dungeonforge.damage.DamagePipeline;
+import dungeonforge.damage.Hit;
 import dungeonforge.events.EventBus;
 import dungeonforge.events.EventType;
 import dungeonforge.events.GameEvent;
@@ -17,17 +17,22 @@ import java.util.List;
 /**
  * WEEK 5 -- strategies decide HOW a monster fights.
  * WEEK 7 -- one round at a time, because a human is typing.
- *
  * WEEK 8 -- the lifecycle that used to be a String field plus conditionals in three places is
  * now a MonsterState object. The TODOs that described that old design have been removed: they
  * outlived the code they were about, which is its own small lesson.
  */
 public class Combat {
-
     private final EventBus bus;
-
-    public Combat(EventBus bus) { this.bus = bus; }
-
+    private final DamagePipeline pipeline;
+    public Combat(EventBus bus) {
+        this.bus = bus;
+        this.pipeline = DamagePipeline.standard();
+    }
+    public Combat(EventBus bus, DamagePipeline pipeline) {
+        this.bus = bus;
+        this.pipeline = pipeline;
+    }
+    public DamagePipeline getPipeline() {return pipeline;}
     /** One round of MONSTER actions. */
     public void monsterTurns(Player player, Room room) {
         for (Monster m : livingMonsters(room)) {
@@ -66,14 +71,8 @@ public class Combat {
         if (action == null) return;
 
         switch (action.getType()) {
-            case ATTACK -> {
-                int dmg = damageFrom(m);
-                player.takeDamage(dmg);
-                bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN,
-                        "source", m.getName(), "amount", dmg, "flavor", action.getFlavor()));
-            }
-            case RANGED_ATTACK -> {
-                int dmg = Math.max(1, (int) Math.round(damageFrom(m) * 0.8));
+            case ATTACK, RANGED_ATTACK -> {
+                int dmg = pipeline.resolve(new Hit(m,player,action.getType()));
                 player.takeDamage(dmg);
                 bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN,
                         "source", m.getName(), "amount", dmg, "flavor", action.getFlavor()));
@@ -93,10 +92,7 @@ public class Combat {
         }
     }
 
-    /** Damage scaling is the STATE's answer too. No state name appears in this class. */
-    private int damageFrom(Monster m) {
-        return Math.max(1, (int)Math.round(m.getAttackPower() * m.getState().damageMultiplier()));
-    }
+
 
     public void playerStrikes(Player player, Monster target) {
         int damage = player.getAttackPower();
