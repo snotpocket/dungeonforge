@@ -225,16 +225,16 @@ jshell --class-path target/classes scripts/worldcount.jsh 2>/dev/null
 
 **6.1** Write the two counts and the `worldcount` line.
 
-> ✍️ _your answer_
+> ```5```,```3```,```loot 35  monsters 26  boss-room getChests 1```
 
 **6.2** Five call sites read a chest's contents. Name the files they are in.
 
-> ✍️ _your answer_
+> ```CompositeIterator``` (1), ```TurnSnapshot``` (3: the capture and two in ```restore```), ```CommandParser``` (1, in ```look```)
 
 **6.3** Prediction, before you code: three places ask `instanceof Chest`. A `LockedChest` will
 *not* be a `Chest`. What will each of those three places do when it meets one?
 
-> ✍️ _your answer_
+> All three will skip it. ```Room.getChests()``` will not return it; ```look``` will not treat it as a chest; ```TurnSnapshot``` will not record its contents. so undo will not restore them. (7 checks this prediction.)
 
 ---
 
@@ -253,36 +253,41 @@ bash scripts/verify_wk14.sh | tail -1
 
 **7.1** Write the three diff counts and the list of files.
 
-> ✍️ _your answer_
+> ```0```,```0```,```0```,```BossRoomPopulator.java```,```TurnSnapshot```,```UnlockCommand```
 
 **7.2** `take` cannot reach inside a locked hoard and `TakeCommand.java` did not change. Explain
 how, naming the one method that makes it true.
 
-> ✍️ _your answer_
+> ```TakeCommand``` walks ```room.contents()```. a ```CompositeIterator```, which descends into whatever ```children()``` returns. ```LockedChest.children()``` returns an empty iterator while locked. so the walk has nothing to descent into.
 
 **7.3** Paste the `worldcount` line. Loot went from 35 to ___ and monsters from 26 to ___.
 Account for the loot change item by item, and say what the monster number proves.
 
-> ✍️ _your answer_
+> ```loot 34  monsters 26  boss-room getChests 0```. 35 → 34; twp items are hidden behind the lo0ck (-2) and one key was added (+1). 26 -> 26: the key was placed without a dice roll. so no seed moved and every existing dungeon is the dungeon.
 
 **7.4** `boss-room getChests` went from 1 to 0, and the hoard is still on the floor. Was your
 6.3 prediction right? Is this a bug today?
 
-> ✍️ _your answer_
+> Yes: ```getChests()``` asks ```instanceof Chest``` and the proxy is not one. Not a bug today, because after this sprint only ```look``` calls ```getChests()``` and ```look``` now handles other containers separately. It is a trap for the next person who uses ```getChests()``` to mean "every container"
 
 **7.5** Paste the `WALK | grep` output. Which line shows protection and which shows the proxy
 getting out of the way?
 
-> ✍️ _your answer_
+> bash-3.2$ WALK | grep -n "Tyrant's"
+> 264:  You take Tyrant's key.
+> 396:  On the floor: Tyrant's Hoard (locked, 11.5,kg)
+> 399:  The Tyrant's key turns. The Tyrant's Hoard opens.
+> 403:  On the floor: Tyrant's Hoard (11.5kg, 400g, 2 items)
+> 408:  You take Tyrant's Hoard.
 
 **7.6** The "locked" line says `11.5kg`. An empty chest weighs 5.0kg. What did the proxy just tell a
 player who has not found the key, and is that a defect?
 
-> ✍️ _your answer_
+> That there is 6.5kg of something inside. ```getWheight()``` is not guarded. It is a decision. not an accident: a lock does not make a chest lighter, and ```canCarry``` needs the true weight. But it is information, and a proxy guards exactly the methods you chose to guard and no others.
 
 **7.7** File count and harness line.
 
-> ✍️ _your answer_
+> ```105``` (94 on the starter: +7 in ```damage```, +1 ```DefenseStep```, + 3 for ```key```,```LockedChest```,```UnlockCommand```). 49/49
 
 ---
 
@@ -291,22 +296,22 @@ player who has not found the key, and is that a defect?
 **8.1 Pipeline.** One thing it bought, with a number from §5. One thing it cost, with a number
 from §4.
 
-> ✍️ _your answer_
+> Bought: a new damage rule cost 1 class and 1 line and 0 lines of ```Combat```, Cost: 6 new files for behavior that was identical (```diff``` = 0 lines): and to know what a blow costs you now read a list and four classes instead of one method
 
 **8.2 Proxy.** One thing it bought, with a number from §7. One thing it cost, with a number
 from §7.
 
-> ✍️ _your answer_
+> Bought a locked chest with 0 changed lines in ```CompositeIterator```, ```TakeCommand``` and ```room```. Cost: 3 ```instanceof Chest``` sites that cannot see it one of which (```TurnSnapshot```) needed a new mechanism (```memento()```) so undo could keep working without the proxy handing out its chest
 
 **8.3** Hours per story, actual:
 
-| Story | Points | Hours |
-|---|---|---|
-| US-10.4 | 1 | |
-| US-11.1 | 3 | |
-| US-11.2 | 3 | |
-| US-11.3 | 3 | |
+| Story   | Points | Hours |
+|---------|--------|-------|
+| US-10.4 | 1      | 1     |
+| US-11.1 | 3      | 1     |
+| US-11.2 | 3      | 1     |
+| US-11.3 | 3      | 2     |
 
 **8.4 Retro line.** One sentence: what will you do differently in Sprint 12?
 
-> ✍️ _your answer_
+> I would fill out the evidence as i complete the lab.
