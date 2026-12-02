@@ -99,18 +99,18 @@ grep 'DEF' /tmp/before-11.1.txt | tail -1
 
 **2.1** Write the three numbers and paste the status line.
 
-> 0,0,3,
->   Delver  HP 0/80  ATK 15  DEF 3  Gold 688  XP 344  Carry 21.9/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)
+> ```0```,```0```,```3```,
+>   ```Delver  HP 0/80  ATK 15  DEF 3  Gold 688  XP 344  Carry 21.9/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)```
 
 
 **2.2** The status line says `DEF 3`. What has that 3 done for the player in eleven weeks?
 Answer with a number from 2.1.
 
-> ✍️ _your answer_
+> Nothing Zero lines of code read ```getDefense()```: it is lo0aded from ```config.json```, stored in ```Entity``` and printed.
 
 **2.3** Every theme kit creates an `Armor`. What can a player do with one?
 
-> ✍️ _your answer_
+> Carry it and sell-value it. ```equip``` answers "You cannot equip ..." (3 times in the walkthrough), because no code asks ```instanceof Armor``` 
 
 ---
 
@@ -122,11 +122,11 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **3.1** Write the number. What should it be?
 
-> ✍️ _your answer_
+> ```2``` (the ```status``` line and the epilogue both say "wielding Notched Shortsword") It should be 0: the sword is on the floor
 
 **3.2** Which command forgot something, and what?
 
-> ✍️ _your answer_
+> ```DropCommand``` removes the item from the inventory and never un-equips it. ```Player.equippedWeapon``` still points at an item the player no longer carries
 
 ---
 
@@ -147,17 +147,17 @@ US-10.4 adds three `== Level` lines, and those are not this story's doing.)
 
 **4.1** Write the seven numbers.
 
-> ✍️ _your answer_
+> ```2```, ```0```, ```0```, (file written), ```0```,```6```,```196```
 
 **4.2** `diff` printed 0 lines over a 419-line transcript with 30 blows in it. What does that
 prove, and what does it not prove?
 
-> ✍️ _your answer_
+> It proves the pipeline computes the same number as the same number as the old arithmetic for the 30 blows this game happened to contain. It does not prove it for blows the game did not contain; the 240-case test (3 states x 40 attack values x 2 kins) covers those
 
 **4.3** Six new files and `Combat` got one line shorter. Was that a good trade *so far*?
 Be honest; §5 will change your answer.
 
-> ✍️ _your answer_
+> Not yet. Six files to do what two ```case``` arms and a three-line helper did. with identical behavior. Today the pipeline is pure cost. It pays when a rule is added.
 
 ---
 
@@ -185,32 +185,32 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **5.1** How many tests failed the moment defense started working? Name them.
 
-> ✍️ _your answer_
+> ```1```:```theStandardPipelineListsItsRulesInOrder```, the that lists the steps.
 
 **5.2** Every monster blow in the game just got 3 points weaker and 195 of 196 tests did not
 notice. Is that good news or bad news?
 
-> ✍️ _your answer_
+> Both. Good: the US-11.1 tests build their own pipeline. so a new rule cannot break them. Bad in thirteen weeks nobody wrote a test that pins what a monster's blow costs the player in a real fight. The suite was never guarding that number..
 
 **5.3** Write the eight numbers from the second block and paste the status line.
 
-> ✍️ _your answer_
+> ```0```,```1```,(the written), ```33```,```59```,```0```,```0```,```Delver  HP 46/80  ATK 15  DEF 12  Gold 860  XP 430  Carry 33.4/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g) wearing  Direwolf pup```,```0```.
 
 **5.4** Same 113 commands. Before: 30 blows, 247 damage, dead in the boss room. After: 33 blows,
 59 damage, alive. Why are there *more* blows?
 
-> ✍️ _your answer_
+> The player used to die partway the boss fight, so the boss fight ended early. Now the fight runs gto the end and the last three blows get to happen.
 
 **5.5** `git diff --stat` on `Combat.java` printed nothing. Finish this sentence with numbers:
 "Adding the defense rule cost ___ new class(es) and ___ changed line(s) in the pipeline, and ___
 line(s) in `Combat`."
 
-> ✍️ _your answer_
+> 1 new class (```DefenseStep```), 1 line in ```DamagePipeline.standard()```. 0 lines in ```Combat```
 
 **5.6** 33 blows cost 59 points, under 2 a blow, with `DEF 12`. Which step is doing most of the
 work now, and is that a pattern problem or a numbers problem?
 
-> ✍️ _your answer_
+> ```MinimumDamageStep```. Most blows are being cut to below 1 and floored. That is a balance problem (armor values of 5-9 against attacks of 5-15), not a design problem, and the pipeline makes it a one-line fix wherever you decide the fix belongs.
 
 ---
 

@@ -1,6 +1,7 @@
 package dungeonforge.core;
 
 import dungeonforge.config.GameConfig;
+import dungeonforge.items.Armor;
 import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
 
@@ -13,7 +14,7 @@ import java.util.List;
  * numeric literal left in this class, which is what acceptance criterion 2 demanded.
  */
 public class Player extends Entity {
-
+    private Armor wornArmor;
     private int gold;
     private int xp;
     /**
@@ -31,17 +32,14 @@ public class Player extends Entity {
 
     /**
      * WEEK 9 (PROVIDED) -- the equipped weapon.
-     *
      * In Week 7 you were asked, in docs/evidence.md, to list every edit that adding `equip`
      * would cost. Here is that bill, paid, so you can check your prediction:
-     *
      *   Player      -- this field, equip(), getEquippedWeapon(), the getAttackPower()
      *                  override below, and describe()          <- the FEATURE. Unavoidable.
      *   Combat      -- ONE line, for lifesteal. The damage calculation did not change at all,
      *                  because the override answers the question Combat already asked. That
      *                  is Dependency Inversion paying rent.
      *   EquipCommand + one register() + one alias()             <- the WIRING. Two lines.
-     *
      * The wiring shrank. The feature did not. That is exactly what Week 7 promised, and it is
      * worth re-reading your own answer now that you can see the invoice.
      */
@@ -70,7 +68,16 @@ public class Player extends Entity {
     public int getAttackPower() {
         return attackPower + (equippedWeapon == null ? 0 : equippedWeapon.getDamage());
     }
-
+    public Armor getWornArmor() {return wornArmor;}
+    public Armor wear(Armor armor) {
+        Armor previous = this.wornArmor;
+        this.wornArmor = armor;
+        return previous;
+    }
+    @Override
+    public int getDefense() {
+        return defense + (this.wornArmor == null ? 0 : wornArmor.getDefense());
+    }
     /** Hit points the equipped weapon gives back on a landed blow. Zero for bare hands. */
     public int lifesteal() {
         return equippedWeapon == null ? 0 : equippedWeapon.lifesteal();
@@ -120,9 +127,10 @@ public class Player extends Entity {
         // a real bug waiting to happen: the override above would never reach this line, and
         // `status` would keep reporting your unarmed damage forever. Call your own accessors.
         return name + "  HP " + hp + "/" + maxHp
-                + "  ATK " + getAttackPower() + "  DEF " + defense
+                + "  ATK " + getAttackPower() + "  DEF " + getDefense()
                 + "  Gold " + gold + "  XP " + xp
                 + "  Carry " + String.format("%.1f", carriedWeight()) + "/" + carryCapacity() + "kg"
-                + (equippedWeapon == null ? "  (unarmed)" : "  wielding " + equippedWeapon.describe());
+                + (equippedWeapon == null ? "  (unarmed)" : "  wielding " + equippedWeapon.describe())
+                + (wornArmor == null ? "" : " wearing  " + wornArmor.getName());
     }
 }

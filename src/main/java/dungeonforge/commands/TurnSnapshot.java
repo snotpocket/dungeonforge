@@ -4,6 +4,7 @@ import dungeonforge.behavior.CombatStrategy;
 import dungeonforge.core.Monster;
 import dungeonforge.core.Player;
 import dungeonforge.core.Room;
+import dungeonforge.items.Armor;
 import dungeonforge.items.Chest;
 import dungeonforge.items.Item;
 import dungeonforge.items.Weapon;
@@ -16,15 +17,12 @@ import java.util.Map;
 
 /**
  * WEEK 7 -- the BEFORE-state a turn-ending Command captures so undo() can work.
- *
  * ==================== READ THIS, IT IS THE POINT OF PART D2 ====================
  * The textbook version of undo is "remember the one field I changed." For
  * AttackCommand that would be "remember the monster's hit points."
- *
  * Try it and it does not work. Attacking ends your turn, so the monsters retaliate. Undoing
  * the attack must also undo the damage they did to you, the XP you gained, the gold, and any
  * monster that changed tactics or fled. One remembered field cannot do that.
- *
  * The honest fix is to snapshot everything a turn can touch. That is a small MEMENTO --
  * Head First Ch. 14's appendix -- and NOTICING WHY IT WAS NECESSARY is worth more than the
  * class itself. Command gives you the hook for undo; it does not tell you what to remember.
@@ -41,7 +39,7 @@ public final class TurnSnapshot {
     private final List<Item> floorItems;
     private final Map<Chest, List<Item>> chestContents = new IdentityHashMap<>();
     private final Weapon equipped;
-
+    private final Armor worn;
     private final Map<Monster, Integer> monsterHp = new IdentityHashMap<>();
     private final Map<Monster, CombatStrategy> monsterStrategies = new IdentityHashMap<>();
     // ADDED
@@ -56,7 +54,7 @@ public final class TurnSnapshot {
         this.xp = player.getXp();
         this.inventory = new ArrayList<>(player.getInventory());
         this.equipped = player.getEquippedWeapon();
-
+        this.worn = player.getWornArmor();
         this.monsters = new ArrayList<>(room.getMonsters());
         this.floorItems = new ArrayList<>(room.getFloorItems());
         for (java.util.Iterator<Item> it = room.contents(); it.hasNext(); ) {
@@ -82,7 +80,7 @@ public final class TurnSnapshot {
         player.getInventory().clear();
         player.getInventory().addAll(inventory);
         player.equip(equipped);
-
+        player.wear(worn);
         room.getMonsters().clear();
         room.getMonsters().addAll(monsters);          // brings back anything that fled
         room.getFloorItems().clear();

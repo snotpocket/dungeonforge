@@ -7,9 +7,10 @@ public class DamagePipeline {
         return new DamagePipeline()
                 .then(new StateMultiplierStep())
                 .then(new RangedPenaltyStep())
+                .then(new DefenseStep())
                 .then(new MinimumDamageStep());
     }
-    public  DamagePipeline then(DamageStep step) {
+    public DamagePipeline then(DamageStep step) {
         if (step == null) throw new IllegalArgumentException("a pipeline step cannot be null");
         steps.add(step);
         return this;
